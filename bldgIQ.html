@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildingIQ NYC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blueprint: #0F3B63;
+    --blueprint-dark: #0A2A47;
+    --grid-line: rgba(255,255,255,0.09);
+    --paper: #EFF3F6;
+    --ink: #0A2A47;
+    --cyan: #6FD6E0;
+    --stamp: #E4572E;
+    --pencil: #7C93A8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--blueprint);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px;}
+
+  /* ---- Header ---- */
+  header{padding:20px 0 36px;border-bottom:1px dashed rgba(255,255,255,0.25);margin-bottom:36px;position:relative;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--cyan); margin-bottom:10px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--cyan);display:inline-block;}
+  h1{
+    font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase;
+    font-size:clamp(34px,6vw,58px); letter-spacing:.01em; margin:0 0 8px; line-height:.98;
+  }
+  h1 span{color:var(--cyan);}
+  .tagline{font-size:16px; color:#C9DAE8; max-width:560px; line-height:1.5;}
+  .corner-stamp{
+    position:absolute; top:14px; right:0; border:2px solid var(--stamp); color:var(--stamp);
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    padding:6px 10px; transform:rotate(4deg); border-radius:3px; background:rgba(228,87,46,0.06);
+  }
+
+  /* ---- Search ---- */
+  .search-card{
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.18); border-radius:6px;
+    padding:22px; margin-bottom:26px;
+  }
+  .search-row{display:flex; gap:10px; flex-wrap:wrap;}
+  label.small-label{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--cyan); margin-bottom:6px;
+  }
+  input[type=text]{
+    flex:1; min-width:220px; background:var(--paper); color:var(--ink); border:none; border-radius:4px;
+    padding:13px 14px; font-family:'IBM Plex Mono',monospace; font-size:15px;
+  }
+  input[type=text]:focus{outline:3px solid var(--cyan);}
+  button.go{
+    background:var(--cyan); color:var(--blueprint-dark); border:none; border-radius:4px;
+    padding:0 24px; font-family:'Oswald',sans-serif; font-weight:600; letter-spacing:.05em;
+    text-transform:uppercase; font-size:15px; cursor:pointer;
+  }
+  button.go:hover{background:#8FE3EC;}
+  button.go:focus-visible, input:focus-visible{outline:3px solid var(--stamp); outline-offset:2px;}
+  .boro-note{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--pencil); margin-top:10px;}
+
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; background:transparent; color:var(--cyan);
+    border:1px solid rgba(111,214,224,0.5); border-radius:20px; padding:6px 13px; cursor:pointer;
+  }
+  .chip:hover{background:rgba(111,214,224,0.12);}
+
+  /* ---- Status / states ---- */
+  .status{font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--cyan); margin:18px 0;}
+  .status.error{color:var(--stamp);}
+  .picklist{display:flex; flex-direction:column; gap:8px; margin:14px 0;}
+  .pick-item{
+    text-align:left; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.2);
+    color:var(--paper); border-radius:4px; padding:12px 14px; font-family:'IBM Plex Mono',monospace;
+    font-size:13px; cursor:pointer;
+  }
+  .pick-item:hover{border-color:var(--cyan);}
+
+  /* ---- Result ---- */
+  .result{display:none; margin-top:10px; animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+  .result-header{margin-bottom:18px;}
+  .addr{font-family:'Oswald',sans-serif; font-size:26px; font-weight:600; text-transform:uppercase;}
+  .bbl{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--pencil); margin-top:4px;}
+
+  .panel{
+    display:grid; grid-template-columns: 260px 1fr; gap:28px;
+    background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.16); border-radius:6px; padding:24px;
+  }
+  @media (max-width:680px){ .panel{grid-template-columns:1fr;} }
+
+  .blueprint-svg{width:100%; height:auto;}
+  .stat-grid{display:grid; grid-template-columns: 1fr 1fr; gap:14px 18px;}
+  @media (max-width:460px){ .stat-grid{grid-template-columns:1fr;} }
+  .stat{border-left:2px solid var(--cyan); padding-left:12px;}
+  .stat .k{font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--pencil);}
+  .stat .v{font-family:'Oswald',sans-serif; font-size:19px; font-weight:500; margin-top:2px; line-height:1.25;}
+  .stat .sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:#9FB6C9; margin-top:2px;}
+  .landmark-yes{color:var(--stamp);}
+
+  .extra-section{
+    margin-top:18px; background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.16);
+    border-radius:6px; padding:20px 24px;
+  }
+  .extra-section h3{
+    font-family:'Oswald',sans-serif; font-size:14px; font-weight:600; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--cyan); margin:0 0 12px;
+  }
+  .extra-row{display:flex; justify-content:space-between; gap:16px; padding:6px 0; border-bottom:1px dashed rgba(255,255,255,0.12); font-size:14px;}
+  .extra-row:last-child{border-bottom:none;}
+  .extra-row .label{color:#9FB6C9; font-family:'IBM Plex Mono',monospace; font-size:12px;}
+
+  footer.attrib{
+    margin-top:40px; padding-top:18px; border-top:1px dashed rgba(255,255,255,0.25);
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--pencil); line-height:1.7;
+  }
+  footer.attrib a{color:var(--cyan);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="corner-stamp">MVP · Rev. 1</div>
+    <div class="eyebrow">NYC Dept. of City Planning · PLUTO Records</div>
+    <h1>Building<span>IQ</span> NYC</h1>
+    <p class="tagline">Type a Manhattan address. Get the facts city agencies already keep on file — year built, building class, land use, floor area, floors, and residential units — pulled live from NYC Open Data.</p>
+  </header>
+
+  <div class="search-card">
+    <label class="small-label" for="addr-input">Manhattan street address</label>
+    <div class="search-row">
+      <input type="text" id="addr-input" placeholder="e.g. 350 Fifth Avenue" autocomplete="off">
+      <button class="go" id="go-btn">Look Up</button>
+    </div>
+    <div class="boro-note">MVP scope: Manhattan only. Data source: NYC Dept. of City Planning — PLUTO dataset.</div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div id="picklist" class="picklist"></div>
+
+  <div class="result" id="result">
+    <div class="result-header">
+      <div class="addr" id="r-addr"></div>
+      <div class="bbl" id="r-bbl"></div>
+    </div>
+    <div class="panel">
+      <svg class="blueprint-svg" id="r-svg" viewBox="0 0 260 340" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="stat-grid" id="r-stats"></div>
+    </div>
+    <div id="r-architect" class="extra-section" style="display:none;"></div>
+    <div id="r-sales" class="extra-section" style="display:none;"></div>
+    <div id="r-map" class="extra-section" style="display:none;"></div>
+  </div>
+
+  <footer class="attrib">
+    Data: NYC Department of City Planning, Primary Land Use Tax Lot Output (PLUTO) —
+    <a href="https://data.cityofnewyork.us/City-Government/Primary-Land-Use-Tax-Lot-Output-PLUTO-/64uk-42ks" target="_blank" rel="noopener">data.cityofnewyork.us</a>.
+    Records are refreshed by DCP periodically and may lag recent alterations, subdivisions, or landmark designations.
+    "Landmark" fields reflect Landmarks Preservation Commission designations as captured in PLUTO. Built for LaGuardia
+    Community College · AI Fundamentals · Final Project.
+  </footer>
+</div>
+
+<script>
+const DATASET = "https://data.cityofnewyork.us/resource/64uk-42ks.json";
+
+const BLDG_CLASS_MAP = {
+  A:"One-family dwelling", B:"Two-family dwelling", C:"Walk-up apartment building",
+  D:"Elevator apartment building", E:"Warehouse", F:"Factory / industrial", G:"Garage",
+  H:"Hotel", I:"Hospital / health facility", J:"Theatre", K:"Store building",
+  L:"Loft building", M:"Religious facility", N:"Asylum / home", O:"Office building",
+  P:"Indoor public assembly", Q:"Outdoor recreation facility", R:"Condominium",
+  S:"Primarily residential, mixed use", T:"Transportation facility", U:"Utility property",
+  V:"Vacant land", W:"Educational facility", Y:"Government / civic", Z:"Miscellaneous"
+};
+
+const LAND_USE_MAP = {
+  "01":"One- and Two-Family Residential Buildings", "02":"Multi-Family Walk-Up Residential Buildings",
+  "03":"Multi-Family Elevator Residential Buildings", "04":"Mixed Residential and Commercial Buildings",
+  "05":"Commercial and Office Buildings", "06":"Industrial and Manufacturing",
+  "07":"Transportation and Utility", "08":"Public Facilities and Institutions",
+  "09":"Open Space and Outdoor Recreation", "10":"Parking Facilities", "11":"Vacant Land"
+};
+
+const EXAMPLES = [
+  { label:"Empire State Building", q:"350 5 AVENUE" },
+  { label:"Flatiron Building", q:"175 5 AVENUE" },
+  { label:"Chrysler Building", q:"405 LEXINGTON AVENUE" },
+  { label:"One World Trade Center", q:"285 FULTON STREET" }
+];
+
+const el = id => document.getElementById(id);
+const statusEl = el('status'), pickEl = el('picklist'), resultEl = el('result');
+
+function renderChips(){
+  el('chips').innerHTML = EXAMPLES.map(e =>
+    `<button class="chip" data-q="${e.q}">${e.label}</button>`).join('');
+  el('chips').querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      el('addr-input').value = btn.dataset.q;
+      runSearch(btn.dataset.q);
+    });
+  });
+}
+renderChips();
+
+function setStatus(msg, isError){
+  statusEl.textContent = msg || '';
+  statusEl.className = 'status' + (isError ? ' error' : '');
+}
+
+function clearAll(){
+  pickEl.innerHTML = '';
+  resultEl.style.display = 'none';
+}
+
+const ORDINAL_WORDS = {
+  FIRST:'1', SECOND:'2', THIRD:'3', FOURTH:'4', FIFTH:'5', SIXTH:'6',
+  SEVENTH:'7', EIGHTH:'8', NINTH:'9', TENTH:'10', ELEVENTH:'11', TWELFTH:'12'
+};
+
+const CARDINAL_WORDS = {
+  ONE:'1', TWO:'2', THREE:'3', FOUR:'4', FIVE:'5', SIX:'6',
+  SEVEN:'7', EIGHT:'8', NINE:'9', TEN:'10', ELEVEN:'11', TWELVE:'12'
+};
+
+const DIRECTION_WORDS = { W:'WEST', E:'EAST', N:'NORTH', S:'SOUTH' };
+
+// PLUTO's `address` field uses numerals throughout ("1 PARK AVENUE", "5 AVENUE")
+// and full street-type/direction words ("STREET" not "ST", "WEST" not "W") —
+// normalize what a person types into that vocabulary.
+function normalizeAddress(raw){
+  let s = raw.toUpperCase().trim();
+  // A hyphenated house-number range ("29-35 9th Ave") should collapse to the
+  // low number, matching PLUTO's own convention — otherwise "35" gets
+  // mistaken for part of the street name during search.
+  s = s.replace(/^(\d+)\s*-\s*\d+\b/, '$1');
+  s = s.replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g,' ').trim();
+  let words = s.split(' ');
+  if(words.length && CARDINAL_WORDS[words[0]]) words[0] = CARDINAL_WORDS[words[0]]; // ONE -> 1 (house number)
+  words = words.map(w => ORDINAL_WORDS[w] || DIRECTION_WORDS[w] || w);              // FIFTH -> 5, W -> WEST
+  s = words.join(' ');
+  s = s.replace(/\b(\d+)(ST|ND|RD|TH)\b/g, '$1');               // 5TH -> 5
+  s = s.replace(/\bAVE\b/g, 'AVENUE').replace(/\bBLVD\b/g, 'BOULEVARD')
+       .replace(/\bPL\b/g, 'PLACE').replace(/\bST\b/g, 'STREET');
+  return s;
+}
+
+const STREET_TYPE_WORDS = ['STREET','AVENUE','BOULEVARD','PLACE','DRIVE','ROAD','LANE','PLAZA','SQUARE','CIRCLE'];
+
+// --- Architect (DOB) + Transaction History (ACRIS) ---------------------
+// NOTE: unlike PLUTO, these dataset field names have NOT been live-verified
+// against real records tonight. Every fetch below fails silently (console-
+// logged only) rather than showing an error in the UI, since a wrong field
+// name should degrade to "not shown" — never to a scary or misleading
+// message. If a field is consistently blank across many different tested
+// addresses, that's the signal to come back and fix a field name, not that
+// the buildings genuinely lack the data.
+const DOB_DATASET = "https://data.cityofnewyork.us/resource/ic3t-wcy2.json";
+const ACRIS_LEGALS = "https://data.cityofnewyork.us/resource/8h5j-fqxa.json";
+const ACRIS_MASTER = "https://data.cityofnewyork.us/resource/bnx9-e6tj.json";
+
+async function fetchArchitect(block, lot){
+  try{
+    const lot5 = lot.padStart(5, '0'); // DOB pads lot to 5 digits internally, unlike the standard 4-digit BBL lot component
+    const params = new URLSearchParams({
+      '$where': `block='${block}' AND lot='${lot5}' AND (borough='1' OR upper(borough)='MANHATTAN') AND job_type IN ('NB','A1','A2','A3') AND applicant_professional_title='RA'`,
+      '$order': 'latest_action_date DESC',
+      '$limit': '1'
+    });
+    const res = await fetch(`${DOB_DATASET}?${params.toString()}`);
+    if(!res.ok){
+      const body = await res.text().catch(()=>'');
+      console.error(`Architect query failed: HTTP ${res.status} — ${body.slice(0,300)}`);
+      return null;
+    }
+    const rows = await res.json();
+    console.log(`Architect query: block=${block} lot=${lot5} → ${rows.length} row(s)`);
+    if(!rows.length) return null;
+    const r = rows[0];
+    const first = r.applicant_s_first_name || '';
+    const last = r.applicant_s_last_name || '';
+    const name = (first + ' ' + last).trim();
+    return name ? { name, jobType: r.job_type, date: r.latest_action_date } : null;
+  }catch(err){
+    console.error('Architect lookup failed (field names unverified against live data):', err);
+    return null;
+  }
+}
+
+async function fetchSaleHistory(block, lot){
+  try{
+    const legalsParams = new URLSearchParams({
+      '$where': `block='${block}' AND lot='${lot}' AND borough=1`,
+      '$limit': '5'
+    });
+    const legalsRes = await fetch(`${ACRIS_LEGALS}?${legalsParams.toString()}`);
+    if(!legalsRes.ok){
+      const body = await legalsRes.text().catch(()=>'');
+      console.error(`ACRIS Legals query failed: HTTP ${legalsRes.status} — ${body.slice(0,300)}`);
+      return [];
+    }
+    const legalsRows = await legalsRes.json();
+    console.log(`ACRIS Legals query: block=${block} lot=${lot} → ${legalsRows.length} row(s)`);
+    if(!legalsRows.length) return [];
+    const docIds = [...new Set(legalsRows.map(r => r.document_id).filter(Boolean))];
+    if(!docIds.length) return [];
+
+    const idList = docIds.map(id => `'${id}'`).join(',');
+    const masterParams = new URLSearchParams({
+      '$where': `document_id IN (${idList}) AND upper(doc_type) LIKE '%DEED%'`,
+      '$order': 'document_date DESC',
+      '$limit': '5'
+    });
+    const masterRes = await fetch(`${ACRIS_MASTER}?${masterParams.toString()}`);
+    if(!masterRes.ok){
+      const body = await masterRes.text().catch(()=>'');
+      console.error(`ACRIS Master query failed: HTTP ${masterRes.status} — ${body.slice(0,300)}`);
+      return [];
+    }
+    const masterRows = await masterRes.json();
+    return masterRows.map(r => ({
+      date: r.document_date ? r.document_date.slice(0,10) : 'Date on file',
+      amount: r.document_amt ? '$' + Number(r.document_amt).toLocaleString('en-US') : 'Amount not on file',
+      docType: r.doc_type || 'Deed'
+    }));
+  }catch(err){
+    console.error('Sale history lookup failed (field names unverified against live data):', err);
+    return [];
+  }
+}
+
+async function runSearch(rawQuery){
+  const query = (rawQuery !== undefined ? rawQuery : el('addr-input').value).trim();
+  if(!query){ setStatus('Enter an address to look up.', true); return; }
+  clearAll();
+  setStatus('Checking PLUTO records…');
+
+  const normalized = normalizeAddress(query);
+  const tokens = normalized.split(' ').filter(Boolean);
+  const hasHouseNumber = tokens.length > 1 && /^\d+[A-Z]?$/.test(tokens[0]);
+
+  let whereClause;
+  let streetPart = '';
+  if(hasHouseNumber){
+    streetPart = tokens.slice(1).join(' ');
+    // Anchor the FULL normalized address as one prefix. Checking house number
+    // and street name as two independent conditions is unsafe: a house
+    // number like "115" ends in the digit "5", so a loose "contains '5
+    // AVENUE'" check could accidentally match "115 AVENUE D" — the "5" comes
+    // from the house number, not the street name.
+    whereClause = `starts_with(upper(address), '${normalized}')`;
+  } else {
+    whereClause = `upper(address) like '%${normalized}%'`;
+  }
+
+  const params = new URLSearchParams({
+    '$where': whereClause,
+    'borough': 'MN',
+    '$limit': '8'
+  });
+  const url = `${DATASET}?${params.toString()}`;
+
+  try{
+    const res = await fetch(url);
+    if(!res.ok){
+      const body = await res.text().catch(()=>'');
+      throw new Error(`NYC Open Data returned ${res.status}${body ? ': ' + body.slice(0,160) : ''}`);
+    }
+    const rows = await res.json();
+
+    if(!rows.length){
+      if(hasHouseNumber && streetPart){
+        const runFallback = async (pattern, isLastResort) => {
+          const fbParams = new URLSearchParams({
+            '$where': `upper(address) like '%${pattern}%'`,
+            'borough': 'MN',
+            '$limit': '8'
+          });
+          const fbRes = await fetch(`${DATASET}?${fbParams.toString()}`);
+          const fbRows = fbRes.ok ? await fbRes.json() : [];
+          if(!fbRows.length) return false;
+          setStatus(isLastResort
+            ? `No record matched that street name closely. This broader search dropped the street type and may be surfacing an entirely different, unrelated street that happens to share a word (e.g. a search for "Jackson Square" — an informal plaza name, not an official street — surfacing "Jackson Street," miles away) — verify carefully before trusting a match below:`
+            : `No record starts with house number "${tokens[0]}" on that street. Large or consolidated lots sometimes use a different low-range number than a building's marketed address — here's what's on file nearby:`, true);
+          pickEl.innerHTML = fbRows.map((r,i)=>
+            `<button class="pick-item" data-i="${i}">${r.address || '(no address on file)'} — BBL ${r.bbl || '—'}</button>`
+          ).join('');
+          pickEl.querySelectorAll('.pick-item').forEach(btn=>{
+            btn.addEventListener('click', ()=>{
+              setStatus('');
+              pickEl.innerHTML = '';
+              showResult(fbRows[btn.dataset.i]);
+            });
+          });
+          return true;
+        };
+
+        // Stage A: keep the street-type word intact (precise — won't confuse
+        // "Columbus Circle" with "Columbus Avenue"). Require a leading space
+        // so a house number ending in the same digit as a numbered street
+        // can't create a false match.
+        const stageAPattern = ' ' + streetPart;
+        if(await runFallback(stageAPattern, false)) return;
+
+        // Stage B: last resort — drop the street-type word entirely, in case
+        // PLUTO abbreviates it differently than expected (e.g. "ST" instead
+        // of "STREET"). Only reached if Stage A found nothing at all, and
+        // the result explicitly warns that street-type confusion is possible.
+        const streetWords = streetPart.split(' ');
+        const lastWord = streetWords[streetWords.length - 1];
+        if(STREET_TYPE_WORDS.includes(lastWord) && streetWords.length > 1){
+          const stripped = streetWords.slice(0, -1).join(' ');
+          if(!/^\d+$/.test(stripped)){
+            const stageBPattern = ' ' + stripped + ' ';
+            if(await runFallback(stageBPattern, true)) return;
+          }
+        }
+      }
+      setStatus(`No Manhattan record matched "${query}" (searched as "${normalized}"). Try just the street number and name (e.g. "20 West 34") — and note that PLUTO lists one primary address per building, so a corner building's cross-street address may not be on file even if its main address is.`, true);
+      return;
+    }
+    if(rows.length === 1){
+      setStatus('');
+      showResult(rows[0]);
+      return;
+    }
+    setStatus(`Found ${rows.length} possible matches — pick one:`);
+    pickEl.innerHTML = rows.map((r,i)=>
+      `<button class="pick-item" data-i="${i}">${r.address || '(no address on file)'} — BBL ${r.bbl || '—'}</button>`
+    ).join('');
+    pickEl.querySelectorAll('.pick-item').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        setStatus('');
+        pickEl.innerHTML = '';
+        showResult(rows[btn.dataset.i]);
+      });
+    });
+  }catch(err){
+    console.error('BuildingIQ lookup failed:', err);
+    const detail = err && err.message ? err.message : 'unknown error';
+    setStatus(`Lookup failed (${detail}). Open the browser console for details, or try again in a moment.`, true);
+  }
+}
+
+function fmtNum(n){
+  if(n === undefined || n === null || n === '') return '—';
+  const num = Number(n);
+  if(Number.isNaN(num)) return '—';
+  return num.toLocaleString('en-US');
+}
+
+function buildingSVG(numFloors){
+  const floors = Math.max(1, Math.min(Number(numFloors) || 1, 60));
+  const w = 260, baseY = 300, buildingW = 130, x = (w-buildingW)/2;
+  const maxH = 250, floorH = Math.min(16, maxH/floors);
+  const bH = floorH * floors;
+  const topY = baseY - bH;
+  let lines = '';
+  for(let i=1;i<floors;i++){
+    const y = baseY - i*floorH;
+    lines += `<line x1="${x}" y1="${y}" x2="${x+buildingW}" y2="${y}" stroke="var(--grid-line)" stroke-width="1"/>`;
+  }
+  return `
+  <line x1="10" y1="${baseY}" x2="250" y2="${baseY}" stroke="var(--cyan)" stroke-width="1.5"/>
+  <rect x="${x}" y="${topY}" width="${buildingW}" height="${bH}" fill="rgba(111,214,224,0.08)" stroke="var(--cyan)" stroke-width="1.5"/>
+  ${lines}
+  <line x1="${x-14}" y1="${topY}" x2="${x-14}" y2="${baseY}" stroke="var(--pencil)" stroke-width="1"/>
+  <line x1="${x-18}" y1="${topY}" x2="${x-10}" y2="${topY}" stroke="var(--pencil)" stroke-width="1"/>
+  <line x1="${x-18}" y1="${baseY}" x2="${x-10}" y2="${baseY}" stroke="var(--pencil)" stroke-width="1"/>
+  <text x="${x-22}" y="${(topY+baseY)/2}" fill="var(--pencil)" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="middle" transform="rotate(-90 ${x-22} ${(topY+baseY)/2})">${floors} FLR${floors===1?'':'S'}</text>
+  `;
+}
+
+function showResult(rec){
+  el('r-addr').textContent = rec.address ? rec.address + ', MANHATTAN' : 'ADDRESS ON FILE UNAVAILABLE';
+  el('r-bbl').textContent = 'BBL ' + (rec.bbl || '—') + '   ·   ZIP ' + (rec.zipcode || '—');
+
+  el('r-svg').innerHTML = buildingSVG(rec.numfloors);
+
+  const bClass = rec.bldgclass || '';
+  const bClassDesc = BLDG_CLASS_MAP[bClass.charAt(0)] || 'Not on file';
+  const landUseDesc = LAND_USE_MAP[rec.landuse] || 'Not on file';
+  const landmark = rec.landmark && rec.landmark.trim();
+  const histDist = rec.histdist && rec.histdist.trim();
+
+  const stats = [
+    { k:'Year Built', v: rec.yearbuilt && rec.yearbuilt !== '0' ? rec.yearbuilt : 'Not on file' },
+    { k:'Building Class', v: bClass ? `${bClass} — ${bClassDesc}` : 'Not on file',
+      sub: bClass.length > 1 ? 'DOF building classification code' : '' },
+    { k:'Land Use Code', v: rec.landuse ? `${rec.landuse} — ${landUseDesc}` : 'Not on file',
+      sub: 'PLUTO land use category (01–11)' },
+    { k:'Gross Building Area', v: fmtNum(rec.bldgarea) + ' sq ft' },
+    { k:'Number of Floors', v: fmtNum(rec.numfloors) },
+    { k:'Residential Units', v: fmtNum(rec.unitsres), sub: rec.unitstotal ? `${fmtNum(rec.unitstotal)} total units` : '' },
+    { k:'Landmark Status', v: landmark ? landmark : (histDist ? 'In historic district' : 'Not individually designated'),
+      sub: histDist ? `District: ${histDist}` : '', cls: (landmark || histDist) ? 'landmark-yes' : '' },
+    { k:'Lot Area', v: fmtNum(rec.lotarea) + ' sq ft' }
+  ];
+
+  el('r-stats').innerHTML = stats.map(s => `
+    <div class="stat">
+      <div class="k">${s.k}</div>
+      <div class="v ${s.cls||''}">${s.v}</div>
+      ${s.sub ? `<div class="sub">${s.sub}</div>` : ''}
+    </div>
+  `).join('');
+
+  resultEl.style.display = 'block';
+
+  // Progressive loads — never block the core PLUTO result, and hide the
+  // whole section rather than showing an error if nothing comes back.
+  // Derive zero-padded block/lot from the BBL itself (1-digit borough +
+  // 5-digit block + 4-digit lot) rather than trusting PLUTO's separate
+  // block/lot fields, since DOB/ACRIS likely store them zero-padded and
+  // PLUTO's own fields may not be — a mismatch here would silently return
+  // zero rows with no error at all.
+  const bblStr = String(rec.bbl || '').split('.')[0];
+  if(bblStr.length === 10){
+    const paddedBlock = bblStr.slice(1, 6);
+    const paddedLot = bblStr.slice(6, 10);
+    loadArchitectSection(paddedBlock, paddedLot);
+    loadSalesSection(paddedBlock, paddedLot);
+  }
+  if(rec.latitude && rec.longitude) loadMapSection(rec.latitude, rec.longitude);
+}
+
+function loadMapSection(lat, lng){
+  el('r-map').innerHTML = `
+    <h3>Map</h3>
+    <iframe width="100%" height="220" style="border:0;border-radius:4px;" loading="lazy"
+      src="https://maps.google.com/maps?q=${lat},${lng}&z=17&output=embed"></iframe>
+  `;
+  el('r-map').style.display = 'block';
+}
+
+async function loadArchitectSection(block, lot){
+  const box = el('r-architect');
+  box.style.display = 'none';
+  const architect = await fetchArchitect(block, lot);
+  if(!architect) return;
+  box.innerHTML = `
+    <h3>Architect of Record</h3>
+    <div class="extra-row"><span class="label">Name</span><span>${architect.name}</span></div>
+    <div class="extra-row"><span class="label">Filing type</span><span>${architect.jobType === 'NB' ? 'New Building' : 'Alteration'}</span></div>
+  `;
+  box.style.display = 'block';
+}
+
+async function loadSalesSection(block, lot){
+  const box = el('r-sales');
+  box.style.display = 'none';
+  const sales = await fetchSaleHistory(block, lot);
+  if(!sales.length) return;
+  box.innerHTML = `
+    <h3>Recent Sale History</h3>
+    ${sales.map(s => `<div class="extra-row"><span class="label">${s.date}</span><span>${s.amount}</span></div>`).join('')}
+  `;
+  box.style.display = 'block';
+}
+
+el('go-btn').addEventListener('click', ()=>runSearch());
+el('addr-input').addEventListener('keydown', e=>{ if(e.key === 'Enter') runSearch(); });
+</script>
+</body>
+</html>
